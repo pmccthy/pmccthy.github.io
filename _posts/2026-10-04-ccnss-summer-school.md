@@ -9,6 +9,7 @@ Earlier this summer I was lucky enough to attend the [Computational & Cognitive 
 <img class="fig-center" style="width: 100%;" src="/assets/images/posts/china/csha_group_picture_web.jpg" alt="Group photo of the CCNSS 2026 participants at Cold Spring Harbor Asia">
 
 *The CCNSS 2026 cohort at Cold Spring Harbor Asia.*
+{: .caption}
 
 ### **Highlights**
 
@@ -27,6 +28,7 @@ They trained mice on an odour-reward task where the contingencies either stayed 
 <img class="fig-center" style="width: 216px;" src="/assets/images/posts/china/uchida_iti_effect.png" alt="Effect of ITI length on value discrimination in the stable versus dynamic tasks">
 
 *Illustration of the effect of ITI length on value discrimination in the stable versus dynamic tasks. Adapted from [Lee et al. 2025](https://www.biorxiv.org/content/10.64898/2025.11.30.691382v3)*
+{: .caption}
 
 They then actually blocked plasticity in the BLA with a CaMKII inhibitor. Mice in the stable version were impaired, but mice trained on reversals were unaffected: they could still reverse their behaviour without BLA plasticity. Recordings showed BLA neurons tracking the current reward context between trials, just like the hidden units of a metaRL network.
 
@@ -47,6 +49,7 @@ To illustrate this point he presented a paper from his lab ([Golub *et al.* 2018
 <img class="fig-center" style="width: 85%;" src="/assets/images/posts/china/yu_learning_fig.png" alt="The three hypotheses for how population activity could change during learning">
 
 *From Fig. 2 of Golub et al. 2018.*
+{: .caption}
 
 They found that reassociation explained the data best. The repertoire of population activity stayed essentially fixed, and the monkeys learned by repurposing existing patterns for new targets rather than producing new ones.
 
@@ -75,6 +78,7 @@ In summary, I'd highly recommend it to anyone doing a PhD in computational neuro
 <img class="fig-center" style="width: 100%;" src="/assets/images/posts/china/dushu_lake_sunset.jpg" alt="Sunset over Dushu Lake, Suzhou, with the city skyline on the horizon">
 
 *Sunset at Dushu Lake.*
+{: .caption}
 
 ---
 

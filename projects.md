@@ -23,6 +23,7 @@ I then train recurrent neural networks (RNNs) to perform an analogous task and a
 ![data_rnn_project_summary_figure](/assets/images/projects/data_rnn_project_summary_figure.png)
 
 *Three RNN variants, example TDR projections and RSA matrices to be compared with experimental equivalents (unpublished so cannot show experimental data here).*
+{: .caption}
 
 This project is ongoing. I am currently focused on a retrospective form of self-supervised learning within this simplified task. In the next stages, I plan to extend this to predictive self-supervised learning across a wider range of tasks, including those that require learning a state-transition model to successfully obtain reward.
 
@@ -45,10 +46,12 @@ We have used this to optimise a simple 5-parameter waveform to match natural sti
 ![designer_waveform_schematic](/assets/images/projects/designer_waveform_schematic.png)
 
 *Schematic of the optimisation loop. A candidate waveform drives a spiking network model of opsin-expressing V1 neurons; the population-averaged response is compared to the target, and the waveform parameters are updated until the mismatch falls below a threshold, yielding the optimised waveform.*
+{: .caption}
 
 ![waveforms_and_responses](/assets/images/projects/waveforms_and_responses.png)
 
 *Left: model-optimised waveform and control square stimulation waveforms. Right: Model responses to these three waveforms.*
+{: .caption}
 
 The code for this project can be found at [designer-waveform](https://github.com/pmccthy/designer-waveform).
 
@@ -70,12 +73,14 @@ To test this, we built a spiking neural network of conductance-based leaky integ
 ![feature_binding_model_schematic](/assets/images/projects/feature_binding_model_schematic.png){: width="60%" style="display:block; margin:0 auto;"}
 
 *Schematic of the spiking model of the primate ventral visual pathway. Gabor-filtered input images drive a Poisson input layer, which feeds four layers of excitatory and inhibitory neurons modelled on V2, V4, TEO and TE, with bottom-up, top-down and lateral connections.*
+{: .caption}
 
 After training on datasets of related 2D shapes, neurons became selective for boundary-contour features of the shapes, and higher layers represented larger-scale combinations of those features. Repeating, precisely timed spike patterns also emerged in the higher layers. Some of these formed hierarchical feature binding circuits: three-neuron motifs in which a "binding neuron" fires only when spikes from a lower-level feature neuron and a higher-level feature neuron arrive at the same time.
 
 ![feature_binding_circuit](/assets/images/projects/feature_binding_circuit.png){: width="40%" style="display:block; margin:0 auto;"}
 
 *Schematic of a three-neuron hierarchical feature binding circuit. The binding neuron (3) fires only if spikes from the lower-level feature neuron (1) and the higher-level feature neuron (2) arrive at the same time, signalling that feature 1 is part of feature 2.*
+{: .caption}
 
 These binding circuits stayed robust even when the timing of input spikes was randomised. This suggests that binding by polychrony is a plausible mechanism for representing hierarchical visual structure in the brain. It also points to what experimentalists could look for in real recordings, and it could help make computer vision systems more robust.
 

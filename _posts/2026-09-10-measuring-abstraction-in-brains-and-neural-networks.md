@@ -23,6 +23,7 @@ If we define a space where each dimension is the firing rate of a neuron or unit
 <img class="fig-narrow" src="/assets/images/posts/abstraction/mnist_figure.png" alt="A schematic 2D projection of neural network activations on MNIST digits">
 
 *Examples of reduced population responses to images of digits. Each cluster corresponds to a different digit, illustrating how representational similarity in firing-rate space can reflect shared visual features.*
+{: .caption}
 
 Distance in this space gives us a natural measure of representational similarity which we can use to begin to question what the network encodes. Imagine a dataset where we've got the responses of a network (or some biological neurons) to images of handwritten digits, like the MNIST dataset. If a particular cortical area or network layer encodes shape features, we might expect its activations for 1 to be nearer those for 7 than, say, 8, since 1 and 7 share a dominant vertical stroke. Beyond simple distances, we might draw the vectors connecting cluster centres, or fit the separating hyperplane of a linear decoder trained to discriminate between two conditions. These geometric objects – distances, angles between vectors, orientations of decision boundaries – are the basic vocabulary of representational geometry. It is a flexible framework for quantifying the information encoded in a brain or neural network. And with a carefully designed experiment, it lets you ask precise questions about abstraction.
 
@@ -35,6 +36,7 @@ The experiment went like this: the monkeys had to fixate on a screen and hold do
 <img style="width: 100%; height: auto;" src="/assets/images/posts/abstraction/task.png" alt="Panel A shows the sequence of events within a trial: ITI (1750 ms), fixation (400 ms), stimulus (500 ms), response (H/R, <= 900 ms), and outcome (+/-). Panel B shows the stimulus-response-outcome mappings for each of the four fractal images across the two contexts.">
 
 *Fig. 1 from Bernardi et al. 2020. Panel B columns show each image's correct response (R = release, H = hold) and reward outcome (+/-) in each context.*
+{: .caption}
 
 Notice that from these 8 conditions we can create a dichotomy for action (hold/release), value (correct response rewarded/unrewarded) and context. But how can we actually measure if these features are encoded abstractly? To answer that, we need a metric called CCGP.
 
@@ -49,6 +51,7 @@ To measure the presence of one of these variables, we could train a decoder on i
 ![Side-by-side comparison of standard cross-validated decoding (left) and CCGP (right) in a 2D firing-rate space. In standard decoding, all conditions contribute to both train and test sets. In CCGP, the classifier trains on rewarded conditions only and is tested on unrewarded conditions it has never seen; successful generalisation indicates an abstract representation.](/assets/images/posts/abstraction/ccgp_figure.png)
 
 *Illustration of the difference between standard cross-validated decoding (left) and CCGP (right). In standard decoding all conditions contribute to both train and test sets; in CCGP the classifier is trained on one subset of conditions and tested on a held-out subset it has never seen.*
+{: .caption}
 
 CCGP's key difference from regular cross-validated decoding accuracy is that the conditions in the training and test sets are constructed so that samples from different conditions are not mixed. For example, for context CCGP we're decoding context 1 against context 2, and we have both high and low value trials on either side of the dichotomy. Rather than choosing them randomly, CCGP would train on the high value trials and test on the low value trials. Since the decoder trained on high value trials has never seen the low value trials, this is like testing the decoder in a novel situation. If the decoder can generalise across them then it indicates that the feature of interest is encoded in an abstract form. For context CCGP, we could also train on the stimulus A trials and test on the stimulus B trials. In the paper, they compute CCGP over all permutations of train-test pairs (but to emphasise, train/test trials are grouped by condition) and take the average to obtain the final CCGP for a dichotomy.
 

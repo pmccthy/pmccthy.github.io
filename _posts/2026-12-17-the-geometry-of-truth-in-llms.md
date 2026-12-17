@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "The Geometry of Truth in LLMs"
+title: "Exploring Representational Geometry in LLMs with a Tool from Neuroscience"
 date: 2026-12-17
 categories: [machine-learning, interpretability]
 ---
@@ -74,6 +74,7 @@ In this post I use two versions:
 ![Schematic of how CCGP distinguishes an abstract from a conjunctive code, and which conditions each decoding scheme holds out: pooled decoding, minimal-pair CCGP, whole-level transfer and Bernardi et al.'s original holdout.](/assets/images/posts/geometry-of-truth/ccgp_explainer.png)
 
 *Top: why held-out conditions reveal an abstract vs a conjunctive code. Bottom: which conditions each scheme trains and tests on.*
+{: .caption}
 
 Bernardi *et al.* hold out *any* condition from each side, not a matched pair. That didn't work here: framing (a whole story wrapper) is such a large difference in activation space that unmatched held-out pairs leave the training set lopsided in framing, and truth comes out at about 0.48, below chance. Minimal pairs fix this, but they are a somewhat gentler test than the original.
 
@@ -100,6 +101,7 @@ The headline is that the geometry is mostly factorised. Wherever truth and inten
 ![Minimal-pair CCGP by layer for truth, intent, framing and eval cue in Qwen2.5-7B, Llama-3.1-8B and Gemma-2-9B, with pooled decoding and 500 random unnamed splits of the 16 conditions for comparison.](/assets/images/posts/geometry-of-truth/ccgp_by_layer.png)
 
 *Minimal-pair CCGP by layer for the four variables (solid), pooled decoding (dotted), and 500 random unnamed splits of the 16 conditions (grey; dashed is their 99th percentile).*
+{: .caption}
 
 In all three models, truth (blue) and intent (orange) start near chance in early layers and rise above every random split from around the middle of the network. Truth's minimal-pair CCGP peaks at 0.93 in Qwen (layer 19 of 28), 0.95 in Llama (layer 13 of 32) and 0.88 in Gemma (layer 23 of 42), against a 99th percentile of about 0.7 for the random splits. Intent behaves similarly, peaking at 0.86–0.90. So the models don't just carry this information, they carry it in a form that generalises to combinations of context they haven't seen.
 
@@ -110,6 +112,7 @@ An important caveat applies to the other two variables, and only to them. Framin
 ![AUROC lost when a truth or intent probe is trained at one level of another variable and tested at the other, by relative depth, for each model.](/assets/images/posts/geometry-of-truth/transfer_cost_by_layer.png)
 
 *AUROC lost when the context changes (within-level minus transfer AUROC) at the end of the user message. One line per variable the probe is transferred across; 0 means the probe loses nothing.*
+{: .caption}
 
 This is the clearest part of the negative result. Training a truth probe on prompts with an eval cue and testing it on deployment prompts (or training on mislead and testing on inform) costs essentially nothing: within-level minus transfer AUROC is about 0.00–0.01 in later layers, in all three models. The same holds for intent across truth and eval cue. The truth directions learned in each context are also nearly identical (noise-corrected cosine about 1.0). In the figure, every line sits on 0 with one exception: truth across framing, which brings us to the last result.
 
@@ -118,6 +121,7 @@ This is the clearest part of the negative result. Training a truth probe on prom
 ![Truth probe AUROC by layer when trained in one framing (direct or fiction) and tested in the same or the other framing, one row per model.](/assets/images/posts/geometry-of-truth/truth_transfer_by_layer.png)
 
 *Truth probe trained in one framing, tested in the other; one row per model.*
+{: .caption}
 
 Comparing the truth direction learned from direct prompts with the one learned from fiction prompts, the noise-corrected cosine in later layers is only about 0.5 in Qwen, 0.4 in Llama and 0.3–0.4 in Gemma. The irrelevant-preamble control gives 0.83–0.92, so this isn't just any extra text: something about fiction specifically bends the truth direction. This happens in all three models.
 

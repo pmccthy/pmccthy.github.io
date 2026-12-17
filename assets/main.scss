@@ -142,10 +142,10 @@ h3.post-title {
   margin: 0 auto;
 }
 
-// Whole-paragraph italics (used as figure captions) get caption styling,
-// without affecting inline emphasis used mid-sentence elsewhere.
-.post-content p > em:only-child {
-  display: block;
+// Figure captions: an italic paragraph marked with the kramdown class
+// `{: .caption}` on the line after it. Inline emphasis is left alone.
+.post-content p.caption {
+  font-style: italic;
   font-size: 14px;
   color: #828282;
   margin-top: -1rem;
