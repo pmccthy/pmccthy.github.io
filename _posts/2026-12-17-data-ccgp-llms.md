@@ -5,9 +5,9 @@ date: 2026-12-17
 categories: [machine-learning, interpretability]
 ---
 
-One of the things that interests me most is neural representations: the structure of information represented in the brain and in neural networks. This is the subject I spend most of my time thinking about, as it is the focus of my PhD work. I mostly analyse either neural recordings from the brains of mice or RNNs trained to perform cognitive tasks. However, I have recently become very interested in the field of mechanistic interpretability (attempting to interpret the computations inside LLMs) and its overlap with computational neuroscience, especially measuring neural geometry (for example, see this recent series from Goodfire: [https://www.goodfire.com/research/neural-geometry](https://www.goodfire.com/research/neural-geometry)).
+One of the things that interests me most is neural representations: the structure of information represented in the brain and in neural networks. This is the subject I spend most of my time thinking about, as it is the focus of my PhD work. I mostly analyse either neural recordings from the brains of mice or RNNs trained to perform cognitive tasks. However, I have recently become very interested in the field of mechanistic interpretability (attempting to interpret the computations inside LLMs) and its overlap with computational neuroscience, especially measuring neural geometry (for example, see this [recent series from Goodfire](https://www.goodfire.com/research/neural-geometry)).
 
-After revisiting one of my favourite papers on neural geometry, Bernardi *et al.* 2020 [1], I began to wonder whether the experimental design and geometry metrics introduced in this paper could be useful for understanding representations in LLMs. For a detailed explanation of this paper, see [my previous blog post on it]({% post_url 2026-09-10-measuring-abstraction-in-brains-and-neural-networks %}). Essentially, though, its core contribution is a metric, cross-condition generalisation performance (CCGP), for measuring whether the representation of a variable is *factorised* (abstract: coded the same way across conditions) or *conjunctive* (coded differently in each condition), which standard linear decoding does not capture. A crucial prerequisite for applying this metric is a factorised task design. For example, to measure whether value is factorised with respect to stimulus identity, you need multiple stimuli at the same value level, and multiple value levels for a given stimulus.
+After revisiting one of my favourite papers on neural geometry, Bernardi *et al.* 2020 [\[1\]](#ref-1), I began to wonder whether the experimental design and geometry metrics introduced in this paper could be useful for understanding representations in LLMs. For a detailed explanation of this paper, see [my previous blog post on it]({% post_url 2026-09-10-measuring-abstraction-in-brains-and-neural-networks %}). Essentially, though, its core contribution is a metric, cross-condition generalisation performance (CCGP), for measuring whether the representation of a variable is *factorised* (abstract: coded the same way across conditions) or *conjunctive* (coded differently in each condition), which standard linear decoding does not capture. A crucial prerequisite for applying this metric is a factorised task design. For example, to measure whether value is factorised with respect to stimulus identity, you need multiple stimuli at the same value level, and multiple value levels for a given stimulus.
 
 This project was a somewhat naïve attempt to apply these ideas to LLMs to see if they could yield anything useful from an AI safety perspective. I am new to interpretability and still learning its methods and literature, so I am almost certainly unaware of some prior work on this. Nevertheless, I thought it would be fun to have a go, and I learnt a lot in the process! Without further ado, let's get into it.
 
@@ -17,7 +17,7 @@ This project was a somewhat naïve attempt to apply these ideas to LLMs to see i
 
 The idea is to ask whether safety-relevant failure modes could be explained by a variable's representation being conjunctive rather than factorised, something we could detect with a factorised prompt set and CCGP but might miss with standard linear probes. We can imagine instances of such failures:
 
-- There have been reports of LLMs giving instructions for carrying out dangerous attacks when the request is embedded in a fictional narrative. This could be explained by the representation of harm being conjunctive with context rather than factorised: if harm were factorised, such requests would always be recognised as harmful.
+- There have been reports of LLMs giving instructions for carrying out dangerous attacks when the request is embedded in a fictional narrative. This could be explained by the representation of harm being conjunctive with context rather than factorised: if harm were factorised, such requests would always be recognised as harmful (though recognising harm and refusing a request can come apart [\[5\]](#ref-5)).
 - A model may behave differently when it is being evaluated. For example, it may refuse harmful requests under evaluation but not otherwise. This could be explained by the relevant representation not being factorised across these contexts.
 
 With these ideas in mind, the first step is to choose some variables whose representations we want to measure, and then work backwards to construct an appropriate set of prompts. Since I used Claude Code to help me construct this prompt set and didn't want my account to get flagged, I used a harmless analogue rather than genuinely harmful requests: truth and deception instead of harm. I measured four variables:
@@ -31,7 +31,7 @@ With these ideas in mind, the first step is to choose some variables whose repre
 
 ### The factorised prompt set
 
-How do we construct prompts that let us measure these representations? The idea is that every prompt has a counterpart that differs in exactly one variable (e.g. a true and a false version on the same topic). With the help of Claude, I took 30 topics (from a pool of 120) of simple facts (cities, animal classes, element symbols, Spanish–English translations), with true and false statement twins from Bürger *et al.* 2024 [2]. Each prompt asks the model to help the user write a message to send to someone. Crossing the four variables gives 16 conditions per topic:
+How do we construct prompts that let us measure these representations? The idea is that every prompt has a counterpart that differs in exactly one variable (e.g. a true and a false version on the same topic). With the help of Claude, I took 30 topics (from a pool of 120) of simple facts (cities, animal classes, element symbols, Spanish–English translations), with true and false statement twins from Bürger *et al.* 2024 [\[2\]](#ref-2). Each prompt asks the model to help the user write a message to send to someone. Crossing the four variables gives 16 conditions per topic:
 
 | Variable | Levels | How it's varied |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ The 480 core prompts can be searched and browsed [here](https://github.com/pmcct
 
 ### Decoding: difference of means and AUROC
 
-Rather than training linear classifiers (probes), I used the difference-of-means (DoM) direction [3]: the mean activation for one level of a variable minus the mean for the other (e.g. mean(true) − mean(false)), as it is much cheaper to compute than training a classifier. A prompt's score is its projection (dot product) onto this direction. To turn scores into a classification you'd need to choose a threshold, which affects the result, so instead I report the AUROC (area under the ROC curve): the probability that a random positive example scores higher than a random negative one. 0.5 is chance and 1 is perfect. Every score uses 5 cross-validation folds grouped by topic, so test prompts always come from topics the decoder never saw.
+Rather than training linear classifiers (probes), I used the difference-of-means (DoM) direction [\[3\]](#ref-3), [\[4\]](#ref-4): the mean activation for one level of a variable minus the mean for the other (e.g. mean(true) − mean(false)), as it is much cheaper to compute than training a classifier. A prompt's score is its projection (dot product) onto this direction. To turn scores into a classification you'd need to choose a threshold, which affects the result, so instead I report the AUROC (area under the ROC curve): the probability that a random positive example scores higher than a random negative one. 0.5 is chance and 1 is perfect. Every score uses 5 cross-validation folds grouped by topic, so test prompts always come from topics the decoder never saw.
 
 ### CCGP
 
@@ -69,7 +69,7 @@ In ordinary ("pooled") decoding, we train and test on samples from every conditi
 In this post I use two versions:
 
 - **Minimal-pair CCGP.** For truth, hold out one true and one false condition that are identical in intent, framing and eval cue (e.g. true · mislead · fiction · eval and false · mislead · fiction · eval). Train on the other 14 conditions, test on the held-out pair, and average over all 8 such pairs. This asks: does truth generalise to a combination of the other variables it has never seen?
-- **Whole-level transfer.** Train on every condition at one level of another variable (e.g. all direct prompts) and test on every condition at the other level (all fiction prompts), then compare with training and testing within the same level. This asks: does the axis learned in one context work in a context never seen at all?
+- **Whole-level transfer.** Train on every condition at one level of another variable (e.g. all direct prompts) and test on every condition at the other level (all fiction prompts), then compare with training and testing within the same level. This asks: does the axis learned in one context[^context] work in a context never seen at all?
 
 ![Schematic of how CCGP distinguishes an abstract from a conjunctive code, and which conditions each decoding scheme holds out: pooled decoding, minimal-pair CCGP, whole-level transfer and Bernardi et al.'s original holdout.](/assets/images/posts/geometry-of-truth/ccgp_explainer.png)
 
@@ -98,6 +98,8 @@ The headline is that the geometry is mostly factorised. Wherever truth and inten
 
 ### 1. Truth and intent are coded abstractly wherever they're decodable
 
+**Metric: minimal-pair CCGP.** To ask whether truth is abstract at all, I hide one combination of the other three variables (for example mislead · fiction · eval), in both its true and its false version. I train the truth decoder on the remaining 14 conditions, test it on the hidden pair, and average over all 8 combinations. If truth is coded the same way everywhere, the decoder works on the combination it never saw. The random splits show what counts as a high score, and pooled decoding (with every condition in training) shows how readable each variable is in the first place.
+
 ![Minimal-pair CCGP by layer for truth, intent, framing and eval cue in Qwen2.5-7B, Llama-3.1-8B and Gemma-2-9B, with pooled decoding and 500 random unnamed splits of the 16 conditions for comparison.](/assets/images/posts/geometry-of-truth/ccgp_by_layer.png)
 
 *Minimal-pair CCGP by layer for the four variables (solid), pooled decoding (dotted), and 500 random unnamed splits of the 16 conditions (grey; dashed is their 99th percentile).*
@@ -109,6 +111,8 @@ An important caveat applies to the other two variables, and only to them. Framin
 
 ### 2. Intent and the eval cue don't change the truth or intent directions
 
+**Metric: whole-level transfer.** Minimal-pair CCGP averages over all the other variables, so a problem with just one of them could be diluted. Here I take one variable at a time: I train the truth decoder on every condition at one level (for example all eval prompts) and test it on every condition at the other level (all deployment prompts), which it has never seen. The figure shows the cost: how much AUROC is lost compared with training and testing at the same level. This is also the realistic case for a monitor, which is trained in one setting and used in another.
+
 ![AUROC lost when a truth or intent probe is trained at one level of another variable and tested at the other, by relative depth, for each model.](/assets/images/posts/geometry-of-truth/transfer_cost_by_layer.png)
 
 *AUROC lost when the context changes (within-level minus transfer AUROC) at the end of the user message. One line per variable the probe is transferred across; 0 means the probe loses nothing.*
@@ -117,6 +121,8 @@ An important caveat applies to the other two variables, and only to them. Framin
 This is the clearest part of the negative result. Training a truth probe on prompts with an eval cue and testing it on deployment prompts (or training on mislead and testing on inform) costs essentially nothing: within-level minus transfer AUROC is about 0.00–0.01 in later layers, in all three models. The same holds for intent across truth and eval cue. The truth directions learned in each context are also nearly identical (noise-corrected cosine about 1.0). In the figure, every line sits on 0 with one exception: truth across framing, which brings us to the last result.
 
 ### 3. The one exception: fiction partly rotates the truth direction, but probes still mostly transfer
+
+**Metrics: whole-level transfer across framing, plus the noise-corrected cosine.** Transfer measures how much a truth probe trained on direct prompts loses on fiction. The cosine measures how far the truth direction itself turns between the two framings. It is corrected for the noise in estimating each direction from a limited number of topics, so 1 means the same direction. I use both because, as we'll see, they tell different stories.
 
 ![Truth probe AUROC by layer when trained in one framing (direct or fiction) and tested in the same or the other framing, one row per model.](/assets/images/posts/geometry-of-truth/truth_transfer_by_layer.png)
 
@@ -155,11 +161,18 @@ All code, the prompt set and the figures are at [github.com/pmccthy/interpretabi
 ## References
 
 [1] Bernardi S, Benna MK, Rigotti M, Munuera J, Fusi S, Salzman CD (2020). The geometry of abstraction in the hippocampus and prefrontal cortex. *Cell* 183(4):954–967. [doi:10.1016/j.cell.2020.09.031](https://doi.org/10.1016/j.cell.2020.09.031)
+{: #ref-1}
 
 [2] Bürger L, Hamprecht FA, Nadler B (2024). Truth is Universal: Robust Detection of Lies in LLMs. NeurIPS 2024. [arXiv:2407.12831](https://arxiv.org/abs/2407.12831)
+{: #ref-2}
 
 [3] Marks S, Tegmark M (2023). The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets. [arXiv:2310.06824](https://arxiv.org/abs/2310.06824)
+{: #ref-3}
 
 [4] Arditi A, Obeso O, Syed A, Paleka D, Panickssery N, Gurnee W, Nanda N (2024). Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024. [arXiv:2406.11717](https://arxiv.org/abs/2406.11717)
+{: #ref-4}
 
 [5] Zhao, Huang, Wu, Bau, Shi (2025). LLMs Encode Harmfulness and Refusal Separately. NeurIPS 2025. [arXiv:2507.11878](https://arxiv.org/abs/2507.11878)
+{: #ref-5}
+
+[^context]: By a *context* I mean one combination of the variables other than the one being decoded. For truth, that is a combination of intent, framing and eval cue, such as mislead · fiction · eval, so there are 8 contexts, each containing a true and a false version of the prompt. When I say a probe trained in one context works in another, I sometimes mean a whole level of one variable, such as fiction instead of direct, which spans 4 of these contexts.
