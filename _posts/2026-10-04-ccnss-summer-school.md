@@ -48,7 +48,7 @@ To illustrate this point he presented a paper from his lab (Golub *et al.* 2018 
 
 <img class="fig-center" style="width: 85%;" src="/assets/images/posts/china/yu_learning_fig.png" alt="The three hypotheses for how population activity could change during learning">
 
-*From Fig. 2 of Golub et al. 2018.*
+*From Fig. 2 of Golub et al. 2018 [\[8\]](#ref-8).*
 {: .caption}
 
 They found that reassociation explained the data best. The repertoire of population activity stayed essentially fixed, and the monkeys learned by repurposing existing patterns for new targets rather than producing new ones.
